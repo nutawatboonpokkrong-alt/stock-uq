@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบติดตามของยืม — ทีมขาย</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:    #faf8f4;
+  --cream2:   #f3f0ea;
+  --cream3:   #e9e4d9;
+  --stone:    #d5cfc3;
+  --warm:     #b5a98e;
+  --text:     #2c2820;
+  --text-mid: #5c5447;
+  --text-dim: #9c9182;
+  --sage:     #5a7a65;
+  --sage-lt:  #dce9e0;
+  --clay:     #c06b3c;
+  --clay-lt:  #f5e3d8;
+  --sky:      #3d6b8a;
+  --sky-lt:   #daeaf5;
+  --gold:     #a07c2e;
+  --gold-lt:  #f5edce;
+  --border:   #e0dbd0;
+  --shadow:   rgba(44,40,32,0.07);
+  --font-s:   'Noto Serif Thai', serif;
+  --font-b:   'Noto Sans Thai', sans-serif;
+  --r:        14px;
+  --r-sm:     9px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-b);
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 0 36px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  box-shadow: 0 1px 8px var(--shadow);
+}
+
+.logo {
+  font-family: var(--font-s);
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text);
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 34px; height: 34px;
+  background: var(--sage);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.header-meta { font-size: 0.78rem; color: var(--text-dim); }
+
+.page { max-width: 1080px; margin: 0 auto; padding: 32px 24px; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.sec-title { font-family: var(--font-s); font-size: 1.3rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.sec-sub { font-size: 0.83rem; color: var(--text-dim); margin-bottom: 24px; }
+
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.sp-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px 18px 16px;
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.18s, border-color 0.2s;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.3s ease both;
+}
+
+.sp-card:hover { box-shadow: 0 6px 28px var(--shadow); transform: translateY(-2px); border-color: var(--warm); }
+
+.sp-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--sage);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.sp-card:hover::before { opacity: 1; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sp-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--cream2);
+  border: 2px solid var(--cream3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-s);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  margin-bottom: 12px;
+}
+
+.sp-name { font-size: 0.92rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.sp-code { font-size: 0.72rem; color: var(--text-dim); margin-bottom: 14px; font-family: monospace; letter-spacing: 0.5px; }
+.sp-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.sp-stat { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+.stat-pending  { background: var(--cream2); color: var(--text-dim); }
+.stat-approved { background: var(--gold-lt); color: var(--gold); }
+.stat-received { background: var(--sky-lt);  color: var(--sky); }
+.stat-returned { background: var(--sage-lt); color: var(--sage); }
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.83rem; color: var(--text-dim); cursor: pointer;
+  padding: 6px 0; margin-bottom: 20px; transition: color 0.15s;
+  background: none; border: none; font-family: var(--font-b);
+}
+.back-btn:hover { color: var(--text); }
+
+.detail-header {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--r);
+  padding: 22px 24px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+
+.detail-person { display: flex; align-items: center; gap: 16px; }
+
+.detail-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--sage-lt); border: 2px solid var(--sage);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-s); font-size: 1.3rem; font-weight: 700; color: var(--sage);
+}
+
+.detail-name { font-family: var(--font-s); font-size: 1.15rem; font-weight: 600; }
+.detail-code { font-size: 0.78rem; color: var(--text-dim); margin-top: 3px; font-family: monospace; }
+
+.detail-summary { display: flex; gap: 16px; flex-wrap: wrap; }
+.d-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.d-stat-val { font-family: var(--font-s); font-size: 1.4rem; font-weight: 700; line-height: 1; }
+.d-stat-label { font-size: 0.7rem; color: var(--text-dim); }
+
+.detail-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+
+.detail-filter {
+  display: flex; gap: 4px; background: var(--cream2);
+  border: 1px solid var(--border); border-radius: var(--r-sm); padding: 3px;
+}
+
+.df-btn { padding: 5px 12px; border-radius: 6px; border: none; background: transparent; font-family: var(--font-b); font-size: 0.78rem; color: var(--text-dim); cursor: pointer; transition: all 0.15s; }
+.df-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px var(--shadow); font-weight: 600; }
+.df-btn:hover:not(.active) { color: var(--text); }
+
+.btn-add-borrow {
+  display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+  background: var(--sage); color: #fff; border: none; border-radius: var(--r-sm);
+  font-family: var(--font-b); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: opacity 0.15s;
+}
+.btn-add-borrow:hover { opacity: 0.85; }
+
+.borrow-list { display: flex; flex-direction: column; gap: 10px; }
+
+.borrow-card {
+  background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--stone);
+  border-radius: var(--r); overflow: hidden; transition: box-shadow 0.2s; animation: fadeUp 0.2s ease both;
+}
+.borrow-card:hover { box-shadow: 0 4px 18px var(--shadow); }
+.borrow-card.s-pending  { border-left-color: var(--stone); }
+.borrow-card.s-approved { border-left-color: var(--gold); }
+.borrow-card.s-received { border-left-color: var(--sky); }
+.borrow-card.s-returned { border-left-color: var(--sage); }
+
+.borrow-top { display: flex; align-items: flex-start; gap: 14px; padding: 15px 18px; cursor: pointer; }
+.borrow-id { font-size: 0.68rem; font-family: monospace; color: var(--text-dim); background: var(--cream2); padding: 3px 7px; border-radius: 4px; flex-shrink: 0; margin-top: 2px; letter-spacing: 0.5px; }
+.borrow-info { flex: 1; min-width: 0; }
+.borrow-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-dim); }
+.meta-chip { display: flex; align-items: center; gap: 3px; }
+.borrow-items-preview { font-size: 0.78rem; color: var(--text-mid); margin-top: 5px; font-family: monospace; }
+
+.step-track { display: flex; align-items: center; padding: 0 18px 14px; gap: 0; }
+.stp-wrap { display: flex; flex-direction: column; align-items: center; position: relative; }
+.stp-circle {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--stone);
+  background: var(--cream2); display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; color: var(--text-dim); flex-shrink: 0; transition: all 0.25s;
+}
+.stp-circle.done   { background: var(--sage); border-color: var(--sage); color: #fff; }
+.stp-circle.active { background: #fff; border-color: var(--sky); color: var(--sky); font-weight: 700; box-shadow: 0 0 0 3px var(--sky-lt); }
+.stp-lbl { font-size: 0.6rem; color: var(--text-dim); margin-top: 4px; white-space: nowrap; text-align: center; }
+.stp-line { flex: 1; height: 2px; background: var(--cream3); margin-bottom: 18px; transition: background 0.3s; }
+.stp-line.done { background: var(--sage); }
+
+.status-pill { font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; }
+.pill-pending  { background: var(--cream2);  color: var(--text-dim); border: 1px solid var(--stone); }
+.pill-approved { background: var(--gold-lt); color: var(--gold); }
+.pill-received { background: var(--sky-lt);  color: var(--sky); }
+.pill-returned { background: var(--sage-lt); color: var(--sage); }
+
+.items-expand { border-top: 1px solid var(--border); background: var(--cream); display: none; padding: 12px 18px; }
+.items-expand.open { display: block; }
+
+.items-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.items-tbl th { text-align: left; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-dim); padding: 0 8px 7px; font-weight: 600; border-bottom: 1px solid var(--border); }
+.items-tbl td { padding: 7px 8px; color: var(--text-mid); border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+.items-tbl tr:last-child td { border-bottom: none; }
+.code-cell { font-family: monospace; font-size: 0.78rem; color: var(--sky); font-weight: 500; }
+
+.borrow-footer { border-top: 1px solid var(--border); padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; background: #fff; }
+.step-action-btn { display: flex; align-items: center; gap: 5px; padding: 6px 13px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-family: var(--font-b); font-size: 0.78rem; cursor: pointer; color: var(--text-mid); transition: all 0.15s; }
+.step-action-btn:hover { background: var(--cream2); }
+.sab-approve { border-color: var(--gold);  color: var(--gold); }
+.sab-approve:hover { background: var(--gold-lt) !important; }
+.sab-receive { border-color: var(--sky);   color: var(--sky); }
+.sab-receive:hover { background: var(--sky-lt) !important; }
+.sab-return  { border-color: var(--sage);  color: var(--sage); }
+.sab-return:hover  { background: var(--sage-lt) !important; }
+
+.foot-left { display: flex; gap: 6px; align-items: center; }
+.toggle-items-btn { font-size: 0.73rem; color: var(--text-dim); cursor: pointer; background: none; border: none; font-family: var(--font-b); display: flex; align-items: center; gap: 3px; transition: color 0.12s; }
+.toggle-items-btn:hover { color: var(--text); }
+.btn-del { width: 28px; height: 28px; border-radius: 6px; border: 1px solid transparent; background: transparent; cursor: pointer; color: var(--text-dim); font-size: 0.85rem; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+.btn-del:hover { background: #fdecea; border-color: #f5b4b4; color: #c0392b; }
+
+.overlay { position: fixed; inset: 0; background: rgba(44,40,32,0.45); backdrop-filter: blur(3px); z-index: 800; display: none; align-items: center; justify-content: center; padding: 20px; }
+.overlay.open { display: flex; animation: fadeIn 0.18s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal { background: #fff; border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(44,40,32,0.18); animation: slideUp 0.22s ease; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+.modal-hd { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid var(--border); }
+.modal-title { font-family: var(--font-s); font-size: 1rem; font-weight: 600; }
+.btn-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: background 0.12s; }
+.btn-x:hover { background: var(--cream2); color: var(--text); }
+
+.modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 15px; }
+.frow { display: flex; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.flabel { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-dim); }
+.finput, .fselect { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--cream); font-family: var(--font-b); font-size: 0.88rem; color: var(--text); outline: none; transition: border-color 0.15s, background 0.15s; }
+.finput:focus, .fselect:focus { border-color: var(--sage); background: #fff; }
+.finput::placeholder { color: var(--text-dim); }
+
+.items-sec { display: flex; flex-direction: column; gap: 8px; }
+.items-hd { display: flex; align-items: center; justify-content: space-between; }
+.items-hd-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-dim); }
+.btn-add-row { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px dashed var(--sage); border-radius: 6px; background: transparent; color: var(--sage); font-family: var(--font-b); font-size: 0.75rem; cursor: pointer; transition: background 0.12s; }
+.btn-add-row:hover { background: var(--sage-lt); }
+.col-hds { display: flex; gap: 8px; padding: 0 26px 0 22px; font-size: 0.67rem; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.irow { display: flex; gap: 8px; align-items: center; animation: fadeIn 0.15s ease; }
+.i-num { font-size: 0.68rem; color: var(--text-dim); min-width: 18px; text-align: center; font-family: monospace; }
+.i-code { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--cream); font-family: monospace; font-size: 0.83rem; color: var(--sky); outline: none; transition: border-color 0.15s; }
+.i-code:focus { border-color: var(--sky); background: #fff; }
+.i-code::placeholder { color: var(--text-dim); font-family: var(--font-b); font-size: 0.78rem; }
+.i-name { flex: 1.6; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--cream); font-family: var(--font-b); font-size: 0.83rem; color: var(--text); outline: none; transition: border-color 0.15s; }
+.i-name:focus { border-color: var(--sage); background: #fff; }
+.i-name::placeholder { color: var(--text-dim); }
+.i-qty { width: 58px; padding: 8px 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--cream); font-family: monospace; font-size: 0.83rem; color: var(--text); text-align: center; outline: none; transition: border-color 0.15s; }
+.i-qty:focus { border-color: var(--sage); background: #fff; }
+.btn-rm { width: 26px; height: 26px; border-radius: 5px; border: none; background: transparent; color: var(--text-dim); cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; transition: all 0.12s; flex-shrink: 0; }
+.btn-rm:hover { background: #fdecea; color: #c0392b; }
+
+.modal-ft { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 24px 20px; border-top: 1px solid var(--border); }
+.btn-cancel { padding: 8px 18px; border: 1px solid var(--border); border-radius: var(--r-sm); background: transparent; font-family: var(--font-b); font-size: 0.85rem; color: var(--text-dim); cursor: pointer; transition: background 0.12s; }
+.btn-cancel:hover { background: var(--cream2); }
+.btn-save { padding: 8px 22px; border: none; border-radius: var(--r-sm); background: var(--sage); color: #fff; font-family: var(--font-b); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: opacity 0.12s; }
+.btn-save:hover { opacity: 0.85; }
+
+.ret-modal { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 340px; box-shadow: 0 20px 60px rgba(44,40,32,0.18); animation: slideUp 0.2s ease; }
+.ret-title { font-family: var(--font-s); font-size: 0.95rem; font-weight: 600; color: var(--sage); margin-bottom: 16px; }
+.ret-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+.empty { text-align: center; padding: 52px 20px; color: var(--text-dim); }
+.empty-icon { font-size: 2.4rem; margin-bottom: 12px; }
+.empty p { font-size: 0.88rem; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--stone); border-radius: 3px; }
+
+@media(max-width:640px){
+  header { padding: 0 16px; }
+  .page  { padding: 16px; }
+  .frow  { flex-direction: column; }
+  .detail-header { flex-direction: column; align-items: flex-start; }
+  .detail-topbar { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    ระบบติดตามของยืม
+  </div>
+  <div class="header-meta" id="headerMeta">ทีมขาย 20 คน</div>
+</header>
+
+<div class="page">
+  <div class="view active" id="viewList">
+    <div class="sec-title">ทีมขาย</div>
+    <div class="sec-sub">คลกชื่อเซลล์เพื่อดูรายการของยืม</div>
+    <div class="sp-grid" id="spGrid"></div>
+  </div>
+
+  <div class="view" id="viewDetail">
+    <button class="back-btn" onclick="goBack()">← กลับรายชื่อทีม</button>
+    <div class="detail-header" id="detailHeader"></div>
+    <div class="detail-topbar">
+      <div class="detail-filter" id="detailFilter">
+        <button class="df-btn active" data-f="all"      onclick="setDetailFilter('all')">ทั้งหมด</button>
+        <button class="df-btn" data-f="pending"  onclick="setDetailFilter('pending')">รอ</button>
+        <button class="df-btn" data-f="approved" onclick="setDetailFilter('approved')">อนุมัติ</button>
+        <button class="df-btn" data-f="received" onclick="setDetailFilter('received')">ได้รับ</button>
+        <button class="df-btn" data-f="returned" onclick="setDetailFilter('returned')">คืนแล้ว</button>
+      </div>
+      <button class="btn-add-borrow" onclick="openAddModal()">＋ เพิ่มรายการยืม</button>
+    </div>
+    <div class="borrow-list" id="borrowList"></div>
+    <div class="empty" id="detailEmpty" style="display:none">
+      <div class="empty-icon">📦</div>
+      <p>ยังไม่มีรายการยืม</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="addOverlay" onclick="overlayClickAdd(event)">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="modalTitle">เพิ่มรายการยืม</div>
+      <button class="btn-x" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="frow">
+        <div class="field">
+          <label class="flabel">สถานที่ *</label>
+          <input class="finput" id="fPlace" type="text" placeholder="ระบุสถานที่ใช้งาน">
+        </div>
+        <div class="field">
+          <label class="flabel">วันที่ยืม *</label>
+          <input class="finput" id="fDate" type="date">
+        </div>
+      </div>
+      <div class="items-sec">
+        <div class="items-hd">
+          <span class="items-hd-label">รายการสินค้า *</span>
+          <button class="btn-add-row" onclick="addIRow()">＋ เพิ่มสนค้า</button>
+        </div>
+        <div class="col-hds">
+          <span style="flex:1">รหัสสินค้า</span>
+          <span style="flex:1.6">ชื่อสนค้า</span>
+          <span style="width:58px;text-align:center">จำนวน</span>
+          <span style="width:26px"></span>
+        </div>
+        <div id="iContainer"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeAddModal()">ยกเลิก</button>
+      <button class="btn-save" onclick="saveBorrow()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="retOverlay" onclick="overlayClickRet(event)">
+  <div class="ret-modal">
+    <div class="ret-title">📦 บันทึกวันทีคืนสินค้า</div>
+    <div class="field">
+      <label class="flabel">วันที่คืน</label>
+      <input class="finput" id="retDate" type="date">
+    </div>
+    <div class="ret-actions">
+      <button class="btn-cancel" onclick="closeRetModal()">ยกเลิก</button>
+      <button class="btn-save" onclick="confirmReturn()">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SALESPEOPLE = [
+  { id:'SP01', name:'กมลชนก สุขใจ' },
+  { id:'SP02', name:'ธนพล วิไลวงศ์' },
+  { id:'SP03', name:'นภา รุ่งเรือง' },
+  { id:'SP04', name:'อนชา มั่นคง' },
+  { id:'SP05', name:'พิมพ์ชนก ดีมาก' },
+  { id:'SP06', name:'สมชาย ใจดี' },
+  { id:'SP07', name:'ศิริพร ทองดี' },
+  { id:'SP08', name:'ประภัสสร จันทร์งาม' },
+  { id:'SP09', name:'วิทยา สมบูรณ์' },
+  { id:'SP10', name:'ชลิตา ยิ้มแย้ม' },
+  { id:'SP11', name:'ณฐวุฒิ พงษ์ดี' },
+  { id:'SP12', name:'สุภาวดี รกษ์ไทย' },
+  { id:'SP13', name:'ปยะ แสนดี' },
+  { id:'SP14', name:'มาลี วงค์สวสดิ์' },
+  { id:'SP15', name:'เอกชัย บญมี' },
+  { id:'SP16', name:'ฐิติมา สุวรรณ' },
+  { id:'SP17', name:'ภัทรพงษ์ ศิลปชัย' },
+  { id:'SP18', name:'รตนาภรณ์ พลังด' },
+  { id:'SP19', name:'ธีรศักดิ์ กาวหน้า' },
+  { id:'SP20', name:'อัมพร ใจงาม' },
+];
+
+const STEPS = ['pending','approved','received','returned'];
+const STEP_LABELS = { pending:'รอดำเนินการ', approved:'อนุมัติแล้ว', received:'ได้รับสินค้า', returned:'คืนแล้ว' };
+
+let borrows = JSON.parse(localStorage.getItem('bl2_borrows') || '[]');
+
+if (borrows.length === 0) {
+  borrows = [
+    { id:'BL-0001', spId:'SP01', place:'ห้องประชุม A3', date:'2026-06-01', status:'received', retDate:null, items:[{code:'PRJ-001',name:'โปรเจคเตอร์',qty:1},{code:'EXT-009',name:'สาย HDMI',qty:2}] },
+    { id:'BL-0002', spId:'SP01', place:'สาขาลาดพร้าว', date:'2026-06-05', status:'approved', retDate:null, items:[{code:'NB-021',name:'โน้ตบุ๊ก Dell',qty:1}] },
+    { id:'BL-0003', spId:'SP02', place:'ออฟฟิศใหญ่', date:'2026-05-28', status:'returned', retDate:'2026-06-05', items:[{code:'CAM-003',name:'กล้อง Sony',qty:1},{code:'TRP-001',name:'ขาตั้งกล้อง',qty:1}] },
+    { id:'BL-0004', spId:'SP03', place:'โรงงานนวนคร', date:'2026-06-07', status:'pending', retDate:null, items:[{code:'WRK-002',name:'วิทยุสื่อสาร',qty:4}] },
+    { id:'BL-0005', spId:'SP04', place:'บูธงานแสดงสินค้า', date:'2026-06-03', status:'returned', retDate:'2026-06-06', items:[{code:'DSP-010',name:'จอแสดงผล',qty:2},{code:'STD-003',name:'ขาตั้งจอ',qty:2}] },
+    { id:'BL-0006', spId:'SP05', place:'สาขาบางนา', date:'2026-06-06', status:'approved', retDate:null, items:[{code:'TAB-005',name:'แท็บเล็ต',qty:1}] },
+  ];
+  save();
+}
+
+function save() { localStorage.setItem('bl2_borrows', JSON.stringify(borrows)); }
+
+let currentSp = null;
+let currentDetailFilter = 'all';
+let editBorrowId = null;
+let pendingRetId = null;
+let borrowCounter = borrows.length;
+
+function genId() { borrowCounter++; return 'BL-' + borrowCounter.toString().padStart(4,'0'); }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function initials(name) { return name ? name.charAt(0) : '?'; }
+function fmtDate(d) { if (!d) return ''; return new Date(d + 'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderList() {
+  const grid = document.getElementById('spGrid');
+  grid.innerHTML = SALESPEOPLE.map((sp, i) => {
+    const myB = borrows.filter(b => b.spId === sp.id);
+    const counts = { pending: myB.filter(b=>b.status==='pending').length, approved: myB.filter(b=>b.status==='approved').length, received: myB.filter(b=>b.status==='received').length, returned: myB.filter(b=>b.status==='returned').length };
+    const statsHTML = Object.entries(counts).filter(([,v])=>v>0).map(([k,v])=><span class="sp-stat stat-${k}">${v} ${STEP_LABELS[k]}</span>).join('');
+    return <div class="sp-card" style="animation-delay:${i*0.03}s" onclick="openDetail('${sp.id}')">
+      <div class="sp-avatar">${initials(sp.name)}</div>
+      <div class="sp-name">${esc(sp.name)}</div>
+      <div class="sp-code">${sp.id} · ${myB.length} รายการ</div>
+      <div class="sp-stats">${statsHTML || '<span class="sp-stat stat-pending">ไม่มีรายการ</span>'}</div>
+    </div>;
+  }).join('');
+}
+
+function openDetail(spId) {
+  currentSp = SALESPEOPLE.find(s => s.id === spId);
+  currentDetailFilter = 'all';
+  document.querySelectorAll('.df-btn').forEach(b => b.classList.toggle('active', b.dataset.f === 'all'));
+  document.getElementById('viewList').classList.remove('active');
+  document.getElementById('viewDetail').classList.add('active');
+  document.getElementById('headerMeta').textContent = currentSp.name;
+  renderDetailHeader();
+  renderBorrows();
+}
+
+function goBack() {
+  document.getElementById('viewDetail').classList.remove('active');
+  document.getElementById('viewList').classList.add('active');
+  document.getElementById('headerMeta').textContent = 'ทีมขาย 20 คน';
+  renderList();
+}
+
+function renderDetailHeader() {
+  const sp = currentSp;
+  const myB = borrows.filter(b => b.spId === sp.id);
+  const active = myB.filter(b => b.status !== 'returned').length;
+  const ret = myB.filter(b => b.status === 'returned').length;
+  document.getElementById('detailHeader').innerHTML = 
+    <div class="detail-person">
+      <div class="detail-avatar">${initials(sp.name)}</div>
+      <div><div class="detail-name">${esc(sp.name)}</div><div class="detail-code">${sp.id}</div></div>
+    </div>
+    <div class="detail-summary">
+      <div class="d-stat"><span class="d-stat-val" style="color:var(--text)">${myB.length}</span><span class="d-stat-label">ทั้งหมด</span></div>
+      <div class="d-stat"><span class="d-stat-val" style="color:var(--sky)">${active}</span><span class="d-stat-label">ใช้งานอยู่</span></div>
+      <div class="d-stat"><span class="d-stat-val" style="color:var(--sage)">${ret}</span><span class="d-stat-label">คืนแล้ว</span></div>
+    </div>;
+}
+
+function setDetailFilter(f) {
+  currentDetailFilter = f;
+  document.querySelectorAll('.df-btn').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+  renderBorrows();
+}
+
+function renderBorrows() {
+  const myB = borrows.filter(b => b.spId === currentSp.id && (currentDetailFilter === 'all' || b.status === currentDetailFilter));
+  const list = document.getElementById('borrowList');
+  const empty = document.getElementById('detailEmpty');
+  if (myB.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = myB.map(b => borrowCardHTML(b)).join('');
+}
+
+function borrowCardHTML(b) {
+  const si = STEPS.indexOf(b.status);
+  const stepHTML = STEPS.map((s, i) => {
+    const done = i < si; const active = i === si;
+    const colors = { pending:'var(--stone)', approved:'var(--gold)', received:'var(--sky)', returned:'var(--sage)' };
+    const names = ['รอดำเนินการ','อนุมัติ','ได้รับสินค้า','คืนแล้ว'];
+    const icon = done ? '✓' : (active ? '●' : (i+1));
+    let cStyle = '';
+    if (done)   cStyle = style="background:var(--sage);border-color:var(--sage);color:#fff";
+    if (active) cStyle = style="border-color:${colors[s]};color:${colors[s]};background:#fff;box-shadow:0 0 0 3px ${s==='approved'?'var(--gold-lt)':s==='received'?'var(--sky-lt)':'var(--cream3)'}";
+    return <div class="stp-wrap"><div class="stp-circle" ${cStyle}>${icon}</div><div class="stp-lbl">${names[i]}</div></div>${i<STEPS.length-1?<div class="stp-line ${i<si?'done':''}"></div>:''};
+  }).join('');
+  let actionBtn = '';
+  if (b.status==='pending')  actionBtn = <button class="step-action-btn sab-approve" onclick="advance('${b.id}')">✅ อนุมัติ</button>;
+  if (b.status==='approved') actionBtn = <button class="step-action-btn sab-receive" onclick="advance('${b.id}')">📦 รบสินค้าแล้ว</button>;
+  if (b.status==='received') actionBtn = <button class="step-action-btn sab-return"  onclick="openRet('${b.id}')">🔄 บันทึกคืน</button>;
+  const itemPreview = b.items.slice(0,2).map(it=>it.code).join(', ') + (b.items.length>2? +${b.items.length-2}:'');
+  const rowsHTML = b.items.map(it=><tr><td class="code-cell">${esc(it.code)}</td><td>${esc(it.name||'—')}</td><td style="text-align:center">${it.qty}</td></tr>).join('');
+  return <div class="borrow-card s-${b.status}">
+    <div class="borrow-top" onclick="toggleExpand('${b.id}')">
+      <span class="borrow-id">${b.id}</span>
+      <div class="borrow-info">
+        <div class="borrow-meta">${b.place?<span class="meta-chip">📍 ${esc(b.place)}</span>:''}<span class="meta-chip">📅 ${fmtDate(b.date)}</span><span class="meta-chip">📦 ${b.items.length} รายการ</span>${b.retDate?<span class="meta-chip" style="color:var(--sage)">🔄 ${fmtDate(b.retDate)}</span>:''}</div>
+        <div class="borrow-items-preview">${esc(itemPreview)}</div>
+      </div>
+      <span class="status-pill pill-${b.status}">${STEP_LABELS[b.status]}</span>
+    </div>
+    <div class="step-track">${stepHTML}</div>
+    <div class="items-expand" id="exp-${b.id}">
+      <table class="items-tbl"><thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th style="text-align:center">จนวน</th></tr></thead><tbody>${rowsHTML}</tbody></table>
+    </div>
+    <div class="borrow-footer">
+      <div class="foot-left"><button class="toggle-items-btn" onclick="toggleExpand('${b.id}')">▸ รายการสินค้า</button></div>
+      <div class="foot-left">${actionBtn}<button class="step-action-btn" onclick="openEdit('${b.id}')">✏️ แก้ไข</button><button class="btn-del" onclick="delBorrow('${b.id}')" title="ลบ">🗑</button></div>
+    </div>
+  </div>;
+}
+
+function toggleExpand(id) { document.getElementById('exp-'+id)?.classList.toggle('open'); }
+
+function advance(id) {
+  const b = borrows.find(b=>b.id===id);
+  if (!b) return;
+  const idx = STEPS.indexOf(b.status);
+  if (idx < STEPS.length-1) { b.status = STEPS[idx+1]; save(); renderDetailHeader(); renderBorrows(); renderList(); }
+}
+
+function openRet(id) { pendingRetId = id; document.getElementById('retDate').value = todayStr(); document.getElementById('retOverlay').classList.add('open'); }
+function closeRetModal() { document.getElementById('retOverlay').classList.remove('open'); pendingRetId = null; }
+function overlayClickRet(e) { if(e.target===document.getElementById('retOverlay')) closeRetModal(); }
+function confirmReturn() {
+  const b = borrows.find(b=>b.id===pendingRetId);
+  if (b) { b.status='returned'; b.retDate=document.getElementById('retDate').value; save(); }
+  closeRetModal(); renderDetailHeader(); renderBorrows(); renderList();
+}
+
+function delBorrow(id) {
+  if (!confirm('ลบรายการนี้?')) return;
+  borrows = borrows.filter(b=>b.id!==id);
+  save(); renderDetailHeader(); renderBorrows(); renderList();
+}
+
+function openAddModal() {
+  editBorrowId = null;
+  document.getElementById('modalTitle').textContent = 'เพิ่มรายการยืม — ' + currentSp.name;
+  document.getElementById('fPlace').value = '';
+  document.getElementById('fDate').value = todayStr();
+  document.getElementById('iContainer').innerHTML = '';
+  addIRow();
+  document.getElementById('addOverlay').classList.add('open');
+}
+
+function openEdit(id) {
+  const b = borrows.find(b=>b.id===id);
+  if (!b) return;
+  editBorrowId = id;
+  document.getElementById('modalTitle').textContent = 'แก้ไขรายการ — ' + b.id;
+  document.getElementById('fPlace').value = b.place || '';
+  document.getElementById('fDate').value = b.date || todayStr();
+  document.getElementById('iContainer').innerHTML = '';
+  b.items.forEach(it => addIRow(it));
+  document.getElementById('addOverlay').classList.add('open');
+}
+
+function closeAddModal() { document.getElementById('addOverlay').classList.remove('open'); editBorrowId = null; }
+function overlayClickAdd(e) { if(e.target===document.getElementById('addOverlay')) closeAddModal(); }
+
+function addIRow(item=null) {
+  const c = document.getElementById('iContainer');
+  const n = c.children.length + 1;
+  const d = document.createElement('div');
+  d.className = 'irow';
+  d.innerHTML = <span class="i-num">${n}</span><input class="i-code" type="text" placeholder="รหัสสินค้า" value="${item?item.code.replace(/"/g,'&quot;'):''}"><input class="i-name" type="text" placeholder="ชื่อสินค้า" value="${item?esc(item.name):''}"><input class="i-qty" type="number" min="1" value="${item?item.qty:1}"><button class="btn-rm" onclick="rmIRow(this)">✕</button>;
+  c.appendChild(d);
+}
+
+function rmIRow(btn) {
+  const c = document.getElementById('iContainer');
+  if (c.children.length <= 1) return;
+  btn.closest('.irow').remove();
+  Array.from(c.querySelectorAll('.i-num')).forEach((el,i) => el.textContent = i+1);
+}
+
+function saveBorrow() {
+  const place = document.getElementById('fPlace').value.trim();
+  const date = document.getElementById('fDate').value;
+  if (!place || !date) { alert('กรุณากรอกสถานที่และวันที่'); return; }
+  const rows = document.getElementById('iContainer').querySelectorAll('.irow');
+  const items = []; let ok = true;
+  rows.forEach(row => {
+    const code = row.querySelector('.i-code').value.trim();
+    const name = row.querySelector('.i-name').value.trim();
+    const qty = parseInt(row.querySelector('.i-qty').value) || 1;
+    if (!code) { ok = false; return; }
+    items.push({ code, name, qty });
+  });
+  if (!ok || items.length === 0) { alert('กรุณากรอกรหสสินค้าอย่างน้อย 1 รายการ'); return; }
+  if (editBorrowId) {
+    const idx = borrows.findIndex(b=>b.id===editBorrowId);
+    borrows[idx] = { ...borrows[idx], place, date, items };
+  } else {
+    borrows.unshift({ id:genId(), spId:currentSp.id, place, date, status:'pending', retDate:null, items });
+  }
+  save(); closeAddModal(); renderDetailHeader(); renderBorrows(); renderList();
+}
+
+renderList();
+</script>
+</body>
+</html>
